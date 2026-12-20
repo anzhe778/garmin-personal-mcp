@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `garmin_get_activity_lengths`: every length of a pool swim, in order,
+  with the lap it belongs to, whether it was swum or a rest (idle), its
+  stroke, timer and elapsed time, stroke count, stroke rate, speed, pace
+  per 100 m, SWOLF (computed by this server as whole seconds plus
+  strokes) and calories. Like `garmin_get_activity_laps`, it reads the
+  activity's original FIT file in memory and saves nothing on disk; other
+  activities return an empty list. `garmin_get_activity_laps` now points
+  to it for pool swims.
+
+### Fixed
+
+- `garmin_get_activity_laps` names every sport, sub-sport and swim stroke
+  in Garmin's FIT SDK profile (21.223). Values its short tables lacked came
+  back as placeholders, e.g. an elliptical session as `sub_sport_15`; they
+  now come back as names (`elliptical`), so a `sport` filter that passed a
+  placeholder such as `sport_88` now needs the name (`canoeing`).
+
 ## [0.5.0] - 2026-12-18
 
 ### Added

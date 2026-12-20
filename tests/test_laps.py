@@ -178,6 +178,12 @@ def test_pool_swim_laps_carry_lengths_and_stroke(client):
     assert "avg_pace_s_per_km" not in rest
 
 
+def test_elliptical_laps_are_named_from_the_full_fit_tables(client):
+    client.downloads[123] = activity_with_laps(lap_values({25: 4, 39: 15}))
+    (row,) = laps.get_activity_laps(client, 123)
+    assert (row["sport"], row["sub_sport"]) == ("fitness_equipment", "elliptical")
+
+
 def test_rides_carry_normalized_power(client):
     client.downloads[123] = activity_with_laps(lap_values({25: 2, 33: 231}))
     (row,) = laps.get_activity_laps(client, 123)
@@ -262,12 +268,12 @@ def test_a_file_that_names_no_sport_returns_every_lap(client):
 
 def test_unmapped_sports_come_back_as_strings_the_filter_can_use(client):
     client.downloads[123] = activity_with_laps(
-        lap_values({25: 41, 39: 0}), lap_values({254: 1, 25: 57, 39: 99})
+        lap_values({25: 41, 39: 0}), lap_values({254: 1, 25: 57, 39: 200})
     )
     rows = laps.get_activity_laps(client, 123)
     assert [(row["sport"], row["sub_sport"]) for row in rows] == [
         ("kayaking", "generic"),
-        ("sport_57", "sub_sport_99"),
+        ("sport_57", "sub_sport_200"),
     ]
     (row,) = laps.get_activity_laps(client, 123, sport="sport_57")
     assert row["lap"] == 2
