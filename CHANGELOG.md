@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `garmin_get_activity_laps` names every sport, sub-sport and swim stroke
+  in Garmin's FIT SDK profile (21.223). Values its short tables lacked came
+  back as placeholders, e.g. an elliptical session as `sub_sport_15`; they
+  now come back as names (`elliptical`), so a `sport` filter that passed a
+  placeholder such as `sport_88` now needs the name (`canoeing`).
+
 ## [0.5.0] - 2026-12-18
 
 ### Added
