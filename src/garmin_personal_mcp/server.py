@@ -18,6 +18,7 @@ from . import (
     garmin_client,
     hrv,
     laps,
+    lengths,
     nutrition,
     profile,
     sleep,
@@ -582,7 +583,8 @@ async def garmin_get_activity_laps(activity_id: int, sport: str | None = None) -
     hold a single lap, and files from other apps may set every trigger to
     session_end and no intensity. Strength sessions record sets, not laps,
     so they return an empty list. For totals grouped by split type, use
-    garmin_get_activity.
+    garmin_get_activity. For each length of a pool swim, use
+    garmin_get_activity_lengths.
 
     activity_id: activityId from garmin_search_activities or garmin_get_day.
     sport: keep only the laps of this sport, e.g. running. Garmin serves a
@@ -594,6 +596,37 @@ async def garmin_get_activity_laps(activity_id: int, sport: str | None = None) -
     """
     try:
         return await fetch(lambda c: laps.get_activity_laps(c, activity_id, sport))
+    except laps.LapsError as exc:
+        raise ToolError(str(exc)) from exc
+
+
+@mcp.tool(title="Get activity lengths", annotations=READS_GARMIN)
+async def garmin_get_activity_lengths(activity_id: int) -> dict:
+    """Every pool length of one swim, in order, read from its original FIT
+    file. Nothing is saved on disk. Only pool swims (swimming/lap_swimming)
+    record lengths, so any other activity, open-water swims included,
+    returns an empty list.
+
+    Each row has: length (1-based), lap (the number of the lap it belongs
+    to in garmin_get_activity_laps; left out when the file doesn't say),
+    start_time (UTC, ISO 8601), length_type (active, or idle for a rest at
+    the wall), swim_stroke (freestyle, backstroke, breaststroke, butterfly,
+    drill, mixed, im, ...), timer_time_s (excludes pauses), elapsed_time_s,
+    total_strokes, avg_swimming_cadence (strokes per minute),
+    avg_speed_mps, avg_pace_s_per_100m (seconds per 100 m), swolf, and
+    calories (kcal). swolf is computed by this server, not read from
+    Garmin: Garmin's definition, seconds plus strokes for one length, as
+    timer_time_s rounded to a whole second plus total_strokes, on active
+    lengths that recorded both. A field the device didn't record is left
+    out.
+
+    For per-interval totals (distance, time, pace, heart rate, and the
+    number of lengths in each interval), use garmin_get_activity_laps.
+
+    activity_id: activityId from garmin_search_activities or garmin_get_day.
+    """
+    try:
+        return await fetch(lambda c: lengths.get_activity_lengths(c, activity_id))
     except laps.LapsError as exc:
         raise ToolError(str(exc)) from exc
 

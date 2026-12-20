@@ -35,6 +35,22 @@ LAP_LAYOUT = (
     (38, ENUM),
     (33, UINT16),
 )
+LAP_LENGTHS_LAYOUT = ((254, UINT16), (35, UINT16), (32, UINT16))
+
+LENGTH = 101
+LENGTH_LAYOUT = (
+    (254, UINT16),
+    (253, UINT32),
+    (2, UINT32),
+    (3, UINT32),
+    (4, UINT32),
+    (5, UINT16),
+    (6, UINT16),
+    (7, ENUM),
+    (9, UINT8),
+    (11, UINT16),
+    (12, ENUM),
+)
 
 
 def definition(local_type, global_number, layout, *, byte_order="<", developer=()):
@@ -95,6 +111,24 @@ def lap_values(overrides=None):
         40: 0xFFFF,
         38: 0xFF,
         33: 0xFFFF,
+    }
+    values.update(overrides or {})
+    return values
+
+
+def length_values(overrides=None):
+    values = {
+        254: 0,
+        253: 1100000022,
+        2: 1100000000,
+        3: 22400,
+        4: 22400,
+        5: 15,
+        6: 1116,
+        7: 0,
+        9: 40,
+        11: 7,
+        12: 1,
     }
     values.update(overrides or {})
     return values

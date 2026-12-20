@@ -246,6 +246,7 @@ TOOL_REQUESTS = {
 }
 DOWNLOAD_TOOL = "garmin_download_activity"
 LAPS_TOOL = "garmin_get_activity_laps"
+LENGTHS_TOOL = "garmin_get_activity_lengths"
 RUNNING, CYCLING = 1, 2
 
 
@@ -264,7 +265,7 @@ def garmin(monkeypatch):
 
 def test_every_tool_has_a_request_case():
     names = {tool.name for tool in asyncio.run(server.mcp.list_tools())}
-    assert names == {*TOOL_REQUESTS, DOWNLOAD_TOOL, LAPS_TOOL}
+    assert names == {*TOOL_REQUESTS, DOWNLOAD_TOOL, LAPS_TOOL, LENGTHS_TOOL}
 
 
 @pytest.mark.parametrize(("name", "case"), TOOL_REQUESTS.items())
